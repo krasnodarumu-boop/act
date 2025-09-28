@@ -1,0 +1,529 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Акт отбора проб - Россельхознадзор</title>
+    <script src="https://api-maps.yandex.ru/2.1/?lang=ru_RU&apikey=43d28708-e6a2-4bb4-a744-843ffe666bd5" type="text/javascript"></script>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        
+        body {
+            font-family: 'Times New Roman', serif;
+            line-height: 1.6;
+            background: #f4f4f4;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px;
+            border-radius: 5px;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #333;
+        }
+        
+        h1 {
+            color: #333;
+            margin-bottom: 10px;
+        }
+        
+        .tabs {
+            display: flex;
+            margin-bottom: 20px;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border: 1px solid transparent;
+            margin-right: 5px;
+        }
+        
+        .tab.active {
+            border: 1px solid #ddd;
+            border-bottom: 1px solid white;
+            border-radius: 5px 5px 0 0;
+            margin-bottom: -1px;
+            background: white;
+        }
+        
+        .tab-content {
+            display: none;
+            padding: 20px 0;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        input, textarea, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            font-size: 16px;
+            font-family: 'Times New Roman', serif;
+        }
+        
+        textarea {
+            height: 100px;
+            resize: vertical;
+        }
+        
+        button {
+            background: #007bff;
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            margin: 5px;
+        }
+        
+        button:hover {
+            background: #0056b3;
+        }
+        
+        .button-group {
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .act-preview {
+            background: #f9f9f9;
+            padding: 30px;
+            border: 1px solid #ddd;
+            margin-top: 20px;
+            line-height: 1.8;
+            font-family: 'Times New Roman', serif;
+        }
+        
+        .journal-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        .journal-table th, .journal-table td {
+            border: 1px solid #ddd;
+            padding: 10px;
+            text-align: left;
+        }
+        
+        .journal-table th {
+            background: #f4f4f4;
+        }
+        
+        .message {
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+            display: none;
+        }
+        
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+        
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+        
+        .info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+        
+        .google-sheets-link {
+            display: block;
+            text-align: center;
+            margin: 20px 0;
+            padding: 10px;
+            background: #34a853;
+            color: white;
+            text-decoration: none;
+            border-radius: 4px;
+        }
+        
+        .google-sheets-link:hover {
+            background: #2d9249;
+        }
+        
+        #map-container {
+            height: 400px;
+            margin: 20px 0;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        
+        #yandex-map {
+            width: 100%;
+            height: 100%;
+        }
+        
+        .map-controls {
+            display: flex;
+            gap: 10px;
+            margin: 10px 0;
+        }
+        
+        .map-controls button {
+            padding: 8px 15px;
+            font-size: 14px;
+        }
+        
+        .coordinates-display {
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 4px;
+            margin: 10px 0;
+            font-family: monospace;
+        }
+        
+        .preview-actions {
+            text-align: center;
+            margin: 20px 0;
+            padding: 15px;
+            background: #f5f5f5;
+            border-radius: 5px;
+        }
+        
+        .btn-print {
+            background: #28a745;
+        }
+        
+        .btn-print:hover {
+            background: #218838;
+        }
+        
+        .btn-pdf {
+            background: #dc3545;
+        }
+        
+        .btn-pdf:hover {
+            background: #c82333;
+        }
+        
+        .method-info {
+            background: #e8f4fd;
+            padding: 15px;
+            border-radius: 4px;
+            margin: 10px 0;
+            border-left: 4px solid #007bff;
+        }
+        
+        .method-code {
+            font-weight: bold;
+            color: #0056b3;
+        }
+        
+        .method-name {
+            font-style: italic;
+            margin: 5px 0;
+        }
+        
+        .act-print {
+            font-family: 'Times New Roman', serif;
+            font-size: 12pt;
+            line-height: 1.4;
+            max-width: 21cm;
+            margin: 0 auto;
+            padding: 20px;
+            background: white;
+        }
+        
+        .act-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .act-title {
+            font-weight: bold;
+            text-transform: uppercase;
+            margin: 5px 0;
+        }
+        
+        .act-subtitle {
+            font-weight: bold;
+            margin: 3px 0;
+        }
+        
+        .act-date {
+            text-align: left;
+            margin-bottom: 30px;
+        }
+        
+        .act-paragraph {
+            margin: 15px 0;
+            text-align: justify;
+        }
+        
+        .act-signatures {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 80px;
+        }
+        
+        .signature-left, .signature-right {
+            width: 45%;
+        }
+        
+        .signature-line {
+            margin: 40px 0 5px 0;
+            border-bottom: 1px solid #000;
+            height: 20px;
+        }
+        
+        .act-basis {
+            margin-top: 50px;
+            font-weight: bold;
+        }
+        
+        .small-button {
+            padding: 5px 10px;
+            font-size: 12px;
+            margin: 2px;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            #map-container {
+                height: 300px;
+            }
+            
+            .act-signatures {
+                flex-direction: column;
+            }
+            
+            .signature-left, .signature-right {
+                width: 100%;
+                margin-bottom: 30px;
+            }
+            
+            .preview-actions {
+                display: flex;
+                flex-direction: column;
+            }
+            
+            .preview-actions button {
+                margin: 5px 0;
+            }
+            
+            .map-controls {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Формирование акта отбора проб</h1>
+            <p>Россельхознадзор - с интеграцией Яндекс.Карт и нормативными документами</p>
+        </header>
+        
+        <div class="tabs">
+            <div class="tab active" onclick="showTab('form-tab')">Новый акт</div>
+            <div class="tab" onclick="showTab('journal-tab')">Журнал актов</div>
+            <div class="tab" onclick="showTab('google-tab')">Google Таблица</div>
+        </div>
+        
+        <!-- Форма создания акта -->
+        <div id="form-tab" class="tab-content active">
+            <form id="act-form">
+                <div class="form-group">
+                    <label>Дата отбора пробы:</label>
+                    <input type="date" id="date" required>
+                </div>
+                
+                <div class="form-group">
+                   <label>Следующий номер акта: <strong id="next-act-number">383</strong></label>
+                </div>
+                
+                <div class="form-group">
+                    <label>ФИО инспектора:</label>
+                    <input type="text" id="inspector-name" value="Скрипко Дарья Васильевна" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Должность инспектора:</label>
+                    <textarea id="inspector-position" required>Государственный инспектор отдела контроля и надзора в области карантина растений и семенного контроля и надзора за безопасностью зерна и продуктов его переработки</textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label>Объект обследования (вредитель/болезнь/сорняк):</label>
+                    <select id="object-type" onchange="updateMethodologyInfo()" required>
+                        <option value="">-- Выберите объект --</option>
+                        <optgroup label="Насекомые-вредители">
+                            <option value="СТО ВНИИКР 2.007—2016">Капровый жук Trogoderma granarium</option>
+                            <option value="СТО ВНИИКР 2.008—2016">Калифорнийская щитовка Quadraspidiotus perniciosus</option>
+                            <option value="СТО ВНИИКР 2.009—2016">Западный кукурузный жук Diabrotica virgifera</option>
+                            <option value="СТО ВНИИКР 2.012—2016">Западный цветочный трипс Frankliniella occidentalis</option>
+                            <option value="СТО ВНИИКР 2.018—2016">Картофельная моль Phthorimaea operculella</option>
+                            <option value="СТО ВНИИКР 2.021—2016">Американская белая бабочка Hyphantria cunea</option>
+                            <option value="СТО ВНИИКР 2.023—2016">Средиземноморская плодовая муха Ceratitis capitata</option>
+                            <option value="СТО ВНИИКР 2.044—2016">Южноамериканская томатная моль Tuta absoluta</option>
+                            <option value="СТО ВНИИКР 2.050—2017">Коричнево-мраморный клоп Halyomorpha halys</option>
+                            <option value="СТО ВНИИКР 2.053—2017">Ясеневая изумрудная златка Agrilus planipennis</option>
+                        </optgroup>
+                        
+                        <optgroup label="Болезни растений">
+                            <option value="СТО ВНИИКР 3.002—2016">Рак картофеля Synchytrium endobioticum</option>
+                            <option value="СТО ВНИИКР 3.011—2016">Индийская головня пшеницы Tilletia indica</option>
+                            <option value="СТО ВНИИКР 4.003—2016">Бактериальный ожог плодовых Erwinia amylovora</option>
+                            <option value="СТО ВНИИКР 4.005—2016">Бурая гниль картофеля Ralstonia solanacearum</option>
+                            <option value="СТО ВНИИКР 4.010—2016">Кольцевая гниль картофеля Clavibacter michiganensis</option>
+                            <option value="СТО ВНИИКР 5.001—2016">Вирус шарки слив Plum pox virus</option>
+                            <option value="СТО ВНИИКР 5.009—2016">Вироид веретеновидности картофеля</option>
+                        </optgroup>
+                        
+                        <optgroup label="Сорные растения">
+                            <option value="СТО ВНИИКР 7.002—2016">Амброзия полыннолистная Ambrosia artemisiifolia</option>
+                            <option value="СТО ВНИИКР 7.003—2016">Амброзия трехраздельная Ambrosia trifida</option>
+                            <option value="СТО ВНИИКР 7.004—2016">Горчак ползучий Acroptilon repens</option>
+                            <option value="СТО ВНИИКР 7.005—2016">Повилики рода Cuscuta</option>
+                            <option value="СТО ВНИИКР 7.006—2016">Паслен колючий Solanum rostratum</option>
+                        </optgroup>
+                        
+                        <optgroup label="Нематоды">
+                            <option value="СТО ВНИИКР 6.002—2016">Золотистая картофельная нематода Globodera rostochiensis</option>
+                            <option value="СТО ВНИИКР 6.005—2016">Соевая нематода Heterodera glycines</option>
+                        </optgroup>
+                    </select>
+                    
+                    <div id="methodology-info" class="method-info" style="display: none;">
+                        <div><span class="method-code" id="method-code"></span></div>
+                        <div class="method-name" id="method-name"></div>
+                        <div>Методика отбора проб соответствует установленным требованиям</div>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Площадь обследования (гектары):</label>
+                    <input type="number" id="area-hectares" step="0.01" min="0.01" placeholder="Введите площадь в гектарах" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Наименование продукции/объекта:</label>
+                    <input type="text" id="product-name" placeholder="Например: ловушка с феромоном картофельная моль" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Количество проб/образцов:</label>
+                    <input type="text" id="product-quantity" placeholder="Например: 5 проб, 10 образцов" required>
+                </div>
+                
+                <div class="form-group">
+                    <label>Выбор координат на карте:</label>
+                    <div class="map-controls">
+                        <button type="button" onclick="initMap()">Показать карту</button>
+                        <button type="button" onclick="useCurrentLocation()">Мое местоположение</button>
+                        <button type="button" onclick="clearCoordinates()">Очистить координаты</button>
+                    </div>
+                    
+                    <div id="map-container" style="display: none;">
+                        <div id="yandex-map"></div>
+                    </div>
+                    
+                    <div class="coordinates-display">
+                        Выбранные координаты: <span id="coordinates-display">не выбраны</span>
+                    </div>
+                    
+                    <input type="text" id="product-coordinates" placeholder="Координаты будут заполнены автоматически" required readonly>
+                </div>
+                
+                <div class="form-group">
+                    <label>Место отбора (адрес):</label>
+                    <input type="text" id="product-location" placeholder="Адрес заполнится автоматически по координатам" required>
+                    <button type="button" onclick="determineAddressFromCoordinates()" class="small-button">Определить адрес по координатам</button>
+                </div>
+                
+                <div class="button-group">
+                    <button type="submit">Сформировать акт и сохранить в Google Таблицу</button>
+                </div>
+            </form>
+            
+            <div id="preview-section" style="display: none;">
+                <div class="preview-actions">
+                    <button onclick="printAct()" class="btn-print">🖨️ Печать на принтер</button>
+                    <button onclick="generatePDF()" class="btn-pdf">📄 Скачать PDF</button>
+                    <button onclick="saveToGoogleSheet()">💾 Сохранить в Google Таблицу</button>
+                    <button onclick="newAct()">📝 Новый акт</button>
+                </div>
+                
+                <div id="act-preview" class="act-preview"></div>
+            </div>
+            
+            <div id="message" class="message"></div>
+        </div>
+        
+        <!-- Журнал актов -->
+        <div id="journal-tab" class="tab-content">
+            <div class="button-group">
+                <button onclick="loadJournal()">Обновить журнал</button>
+                <button onclick="exportToExcel()">Экспорт в Excel</button>
+            </div>
+            
+            <div id="journal-content"></div>
+        </div>
+        
+        <!-- Ссылка на Google Таблицу -->
+        <div id="google-tab" class="tab-content">
+            <h3>Прямая ссылка на Google Таблицу</h3>
+            <p>Все акты автоматически сохраняются в публичную Google Таблицу:</p>
+            
+            <a href="https://docs.google.com/spreadsheets/d/1-9jPHWaRrSdLDD0UBhlwPC2o_1nygvjdWPH-k7kgU_c/edit?usp=sharing" 
+               id="google-sheets-link" class="google-sheets-link" target="_blank">
+                📊 Открыть Google Таблицу с журналом актов
+            </a>
+            
+            <div class="instructions">
+                <h4>Инструкция:</h4>
+                <ol>
+                    <li>Нажмите на ссылку выше чтобы открыть таблицу</li>
+                    <li>Данные сохраняются автоматически при создании актов</li>
+                    <li>Для экспорта в Excel: Файл → Скачать → Microsoft Excel</li>
+                    <li>Таблица доступна с любого устройства</li>
+                </ol>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
